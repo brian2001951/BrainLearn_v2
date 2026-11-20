@@ -1,0 +1,10 @@
+# 실제 백엔드(app.py) 실행에 필요한 패키지
+flask>=3.0
+flask-socketio>=5.3
+sqlalchemy>=2.0
+pymysql>=1.1
+cryptography>=42        # MySQL 8 기본 인증(caching_sha2_password)에 필요
+bcrypt>=4.0             # 예전(v1) 계정 비밀번호 확인용
+numpy>=1.26
+scikit-learn>=1.4
+lightgbm>=4.0

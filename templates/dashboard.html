@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% set active = 'dashboard' %}
+{% block title %}대시보드{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 id="greet">안녕하세요 👋</h1>
+    <p id="today-label">오늘의 학습 현황을 확인하세요.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('report') }}"><svg class="ic sm"><use href="#i-report"/></svg>최근 리포트</a>
+    <a class="btn primary" href="{{ url_for('session_page') }}"><svg class="ic sm"><use href="#i-play"/></svg>학습 세션 시작</a>
+  </div>
+</div>
+
+<div class="callout info mb-18 hidden" id="active-banner">
+  <svg class="ic"><use href="#i-activity"/></svg>
+  <div style="flex:1"><b>진행 중인 학습 세션이 있어요</b><span id="active-text">세션으로 돌아가 이어서 학습하거나 종료하세요.</span></div>
+  <a class="btn primary sm" href="{{ url_for('session_page') }}">세션으로 이동</a>
+</div>
+
+<div class="card mb-18 hidden" id="checklist">
+  <div class="card-head">
+    <div><div class="card-title"><svg class="ic"><use href="#i-check-circle"/></svg>시작 체크리스트</div><div class="card-sub" id="cl-sub">하나씩 해보면서 BrainLearn에 익숙해져요</div></div>
+    <button class="btn ghost sm" id="cl-hide">숨기기</button>
+  </div>
+  <div class="meter mb-16"><i id="cl-bar" style="width:0;background:linear-gradient(90deg,var(--primary),var(--violet))"></i></div>
+  <div class="grid g-3" id="cl-items" style="gap:10px"></div>
+</div>
+
+<div class="grid g-4 mb-18" id="kpis">
+  <div class="card kpi">
+    <div class="kpi-label">평균 집중도<span class="kpi-icon tint-blue"><svg class="ic sm"><use href="#i-brain"/></svg></span></div>
+    <div class="kpi-value" id="k-att">—</div>
+    <div class="kpi-foot" id="k-att-f">전체 세션 기준</div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">평균 오답률<span class="kpi-icon tint-red"><svg class="ic sm"><use href="#i-target"/></svg></span></div>
+    <div class="kpi-value" id="k-wrong">—</div>
+    <div class="kpi-foot" id="k-wrong-f">채점된 세션 기준</div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">오늘 학습 / 목표<a class="kpi-icon tint-green" href="{{ url_for('settings') }}#profile" title="목표 바꾸기"><svg class="ic sm"><use href="#i-clock"/></svg></a></div>
+    <div class="kpi-value" id="k-time">—</div>
+    <div class="meter thin mt-8"><i id="k-goal-bar" style="width:0;background:var(--focus)"></i></div>
+    <div class="kpi-foot" id="k-time-f">—</div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">연속 학습일<span class="kpi-icon tint-amber"><svg class="ic sm"><use href="#i-flame"/></svg></span></div>
+    <div class="kpi-value" id="k-streak">—</div>
+    <div class="kpi-foot" id="k-streak-f">—</div>
+  </div>
+</div>
+
+<div class="grid g-main-side mb-18">
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">오늘의 집중 흐름</div><div class="card-sub" id="tl-sub">오늘 마지막 세션의 집중도 변화</div></div>
+      <a class="card-link hidden" id="tl-link" href="#">리포트 <svg class="ic sm"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <div id="tl-chart" style="min-height:220px"></div>
+    <div class="dot-legend mt-12">
+      <span><i style="background:var(--focus)"></i>집중</span><span><i style="background:var(--relax)"></i>이완</span><span><i style="background:var(--drowsy)"></i>졸음</span>
+    </div>
+  </div>
+
+  <div class="card" id="live-card">
+    <div class="card-head">
+      <div class="card-title">실시간 EEG</div>
+      <span id="live-sig"></span>
+    </div>
+    <div class="state-card state-unknown" id="live-state">
+      <div class="emoji" id="live-emoji">😶</div>
+      <div class="name" id="live-name">측정 대기</div>
+      <div class="desc" id="live-desc">헤드셋을 연결하면 실시간 상태가 표시돼요</div>
+    </div>
+    <div class="mt-16">
+      <div class="meter-row"><span class="lbl">집중지수</span><div class="meter"><i id="live-att" style="width:0;background:var(--focus)"></i></div><span class="val" id="live-att-v">0</span></div>
+      <div class="meter-row"><span class="lbl">안정지수</span><div class="meter"><i id="live-med" style="width:0;background:var(--relax)"></i></div><span class="val" id="live-med-v">0</span></div>
+    </div>
+    <div id="live-spark" class="mt-8" style="height:44px"></div>
+  </div>
+</div>
+
+<div class="grid g-3 mb-18">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">AI 추천 학습 자료</div>
+      <a class="card-link" href="{{ url_for('materials') }}">전체 자료 <svg class="ic sm"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <div class="callout info mb-12" style="padding:11px 13px">
+      <svg class="ic sm"><use href="#i-spark"/></svg><span id="rec-reason">추천 이유를 분석하는 중…</span>
+    </div>
+    <div id="rec-list"><div class="skeleton" style="height:58px;margin-bottom:8px"></div><div class="skeleton" style="height:58px"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">최근 세션</div>
+      <a class="card-link" href="{{ url_for('history') }}">전체 <svg class="ic sm"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <div id="recent-list"><div class="skeleton" style="height:180px"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">이번 주 집중도</div><div class="card-sub">최근 7일 평균 집중지수</div></div>
+      <a class="card-link" href="{{ url_for('analysis') }}">분석 <svg class="ic sm"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <div id="week-chart" style="height:150px"></div>
+    <div class="grid g-3 mt-16" style="gap:8px;padding-top:14px;border-top:1px solid var(--line-2)">
+      <div><div class="card-sub">학습 시간</div><div class="num" style="font-weight:800;font-size:17px" id="w-min">—</div></div>
+      <div><div class="card-sub">평균 집중</div><div class="num" style="font-weight:800;font-size:17px" id="w-att">—</div></div>
+      <div><div class="card-sub">오답률</div><div class="num" style="font-weight:800;font-size:17px" id="w-wrong">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid g-2">
+  <div class="card" id="model-card">
+    <div class="card-head">
+      <div class="card-title"><svg class="ic"><use href="#i-cpu"/></svg>나의 개인화 AI 모델</div>
+      <a class="card-link" href="{{ url_for('settings') }}#model">관리 <svg class="ic sm"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <div id="model-body"><div class="skeleton" style="height:120px"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title"><svg class="ic"><use href="#i-target"/></svg>복습할 오답</div>
+      <a class="card-link" href="{{ url_for('wrongnote') }}">오답노트 <svg class="ic sm"><use href="#i-chev-r"/></svg></a>
+    </div>
+    <div id="wrong-body"><div class="skeleton" style="height:120px"></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
+{% endblock %}

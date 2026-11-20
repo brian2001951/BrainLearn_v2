@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BrainLearn{% endblock %} — BrainLearn</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/pretendard/pretendardvariable-dynamic-subset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body data-shell="app" data-page="{{ active|default('') }}" class="{% block body_class %}{% endblock %}">
+{% include '_icons.html' %}
+
+<header class="topnav">
+  {% if not hide_sidebar %}
+  <button class="nav-burger" type="button" aria-label="메뉴 열기"><svg class="ic"><use href="#i-menu"/></svg></button>
+  {% endif %}
+  <a class="brand" href="{{ url_for('dashboard') }}">
+    <img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt="">
+    <span>Brain<b>Learn</b></span>
+  </a>
+  {% block topnav_center %}{% endblock %}
+  <div class="topnav-right">
+    {% block topnav_actions %}
+    <a class="btn primary sm" href="{{ url_for('session_page') }}"><svg class="ic sm"><use href="#i-play"/></svg>학습 시작</a>
+    {% endblock %}
+    <div id="eeg-pill" class="eeg-pill" title="EEG 장비 상태"><span class="dot"></span><span class="txt">장비 대기</span></div>
+    <div class="user-menu">
+      <button id="avatar-btn" class="avatar" type="button" aria-label="계정 메뉴" data-me="initial">?</button>
+      <div id="user-dd" class="dropdown" role="menu">
+        <div class="dd-head"><b data-me="display">—</b><span data-me="sub">BrainLearn 학습자</span></div>
+        <a href="{{ url_for('settings') }}" role="menuitem"><svg class="ic sm"><use href="#i-user"/></svg>프로필 · 설정</a>
+        <a href="{{ url_for('history') }}" role="menuitem"><svg class="ic sm"><use href="#i-report"/></svg>학습 기록</a>
+        <a href="{{ url_for('help_page') }}" role="menuitem"><svg class="ic sm"><use href="#i-info"/></svg>도움말</a>
+        <a href="{{ url_for('logout') }}" class="danger" role="menuitem"><svg class="ic sm"><use href="#i-logout"/></svg>로그아웃</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+{% if not hide_sidebar %}
+<div class="side-backdrop"></div>
+<nav class="sidebar" aria-label="주요 메뉴">
+  <div class="side-label">학습</div>
+  <a class="side-link {{ 'active' if active == 'dashboard' }}" href="{{ url_for('dashboard') }}"><svg class="ic"><use href="#i-grid"/></svg>대시보드</a>
+  <a class="side-link {{ 'active' if active == 'session' }}" href="{{ url_for('session_page') }}"><svg class="ic"><use href="#i-play"/></svg>학습 세션</a>
+  <a class="side-link {{ 'active' if active == 'materials' }}" href="{{ url_for('materials') }}"><svg class="ic"><use href="#i-book"/></svg>학습 자료</a>
+  <a class="side-link {{ 'active' if active in ('history', 'report') }}" href="{{ url_for('history') }}"><svg class="ic"><use href="#i-report"/></svg>학습 기록</a>
+  <a class="side-link {{ 'active' if active == 'wrongnote' }}" href="{{ url_for('wrongnote') }}"><svg class="ic"><use href="#i-target"/></svg>오답노트<span class="badge hidden" id="wrong-badge"></span></a>
+
+  <div class="side-label">분석</div>
+  <a class="side-link {{ 'active' if active == 'grade' }}" href="{{ url_for('grade') }}"><svg class="ic"><use href="#i-bar"/></svg>성적 분석</a>
+  <a class="side-link {{ 'active' if active == 'analysis' }}" href="{{ url_for('analysis') }}"><svg class="ic"><use href="#i-activity"/></svg>집중 분석</a>
+  <a class="side-link {{ 'active' if active == 'coaching' }}" href="{{ url_for('coaching') }}"><svg class="ic"><use href="#i-spark"/></svg>AI 코칭</a>
+
+  <div class="side-label">계정</div>
+  <a class="side-link {{ 'active' if active == 'settings' }}" href="{{ url_for('settings') }}"><svg class="ic"><use href="#i-settings"/></svg>설정</a>
+  <a class="side-link" href="{{ url_for('help_page') }}"><svg class="ic"><use href="#i-info"/></svg>도움말</a>
+
+  <div class="side-foot">
+    <a class="side-cta" href="{{ url_for('session_page') }}"><svg class="ic"><use href="#i-headset"/></svg>헤드셋 쓰고 학습하기</a>
+  </div>
+</nav>
+{% endif %}
+
+{% block layout %}
+<main class="main">
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}
+
+{% block modals %}{% endblock %}
+
+<script src="{{ url_for('static', filename='js/vendor/socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/core.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/widgets.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

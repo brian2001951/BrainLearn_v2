@@ -1,0 +1,13 @@
+{% extends "base_public.html" %}
+{% block title %}{{ code }} — BrainLearn{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">
+  <div>
+    <img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt="" style="width:64px;margin:0 auto 20px;opacity:.9">
+    <div class="num" style="font-size:56px;font-weight:800;letter-spacing:-.05em;color:var(--primary)">{{ code }}</div>
+    <p style="font-size:17px;font-weight:700;margin-top:6px">{{ message }}</p>
+    <p class="muted" style="margin-top:6px">주소를 확인하거나 대시보드로 돌아가세요.</p>
+    <a class="btn primary mt-24" href="/dashboard">대시보드로 이동</a>
+  </div>
+</div>
+{% endblock %}

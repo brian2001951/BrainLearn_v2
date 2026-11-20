@@ -1,0 +1,190 @@
+{% extends "base_public.html" %}
+{% block title %}BrainLearn — 뇌파로 증명하는 나의 집중력{% endblock %}
+{% block head %}
+<style>
+  .hero { padding: 132px 0 72px; background:
+      radial-gradient(900px 480px at 85% -10%, #DBEAFE 0%, transparent 60%),
+      radial-gradient(700px 420px at -10% 110%, #EDE9FE 0%, transparent 60%), #fff; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: 99px;
+    background: var(--primary-50); color: var(--primary); font-weight: 700; font-size: 13px; border: 1px solid var(--primary-100); }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: pulse 1.6s infinite; }
+  .hero h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.15; font-weight: 800; letter-spacing: -0.045em; margin-top: 22px; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--primary), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .lead { font-size: 18px; color: var(--text-3); line-height: 1.75; margin-top: 20px; max-width: 520px; }
+  .hero .cta { display: flex; gap: 10px; margin-top: 32px; flex-wrap: wrap; }
+  .hero .proof { display: flex; gap: 28px; margin-top: 40px; color: var(--text-3); font-size: 13px; flex-wrap: wrap; }
+  .hero .proof b { display: block; color: var(--text); font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .hero-visual { position: relative; }
+  .hero-visual img { border-radius: 24px; box-shadow: 0 30px 60px rgba(30, 58, 138, .22); aspect-ratio: 4/3; object-fit: cover; width: 100%; }
+  .float-card { position: absolute; background: #fff; border-radius: 16px; box-shadow: var(--shadow-lg); padding: 14px 16px; font-size: 13px; }
+  .float-card.a { left: -28px; bottom: 32px; width: 230px; }
+  .float-card.b { right: -18px; top: 26px; }
+  .float-card .row b { font-size: 22px; font-weight: 800; }
+  section.block { padding: 96px 0; }
+  .sec-head { text-align: center; max-width: 640px; margin: 0 auto 52px; }
+  .sec-head .kicker { color: var(--primary); font-weight: 700; font-size: 14px; }
+  .sec-head h2 { font-size: clamp(28px, 3.4vw, 38px); font-weight: 800; letter-spacing: -0.04em; margin-top: 10px; line-height: 1.3; }
+  .sec-head p { color: var(--text-3); margin-top: 12px; font-size: 16px; line-height: 1.7; }
+  .feat { padding: 28px; border-radius: 20px; background: var(--surface-2); border: 1px solid var(--line-2); transition: transform .2s, box-shadow .2s; }
+  .feat:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); background: #fff; }
+  .feat .fi { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+  .feat h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
+  .feat p { color: var(--text-3); margin-top: 8px; line-height: 1.7; font-size: 14px; }
+  .flow { background: #0B1220; color: #E2E8F0; }
+  .flow .sec-head h2 { color: #fff; }
+  .flow .sec-head p { color: #94A3B8; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: s; }
+  .step { padding: 24px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); position: relative; }
+  .step::before { counter-increment: s; content: counter(s); width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .step h4 { color: #fff; font-size: 16px; font-weight: 700; }
+  .step p { color: #94A3B8; font-size: 13px; margin-top: 6px; line-height: 1.65; }
+  .usage img { border-radius: 24px; box-shadow: var(--shadow-md); }
+  .final { text-align: center; padding: 80px 24px; border-radius: 28px; color: #fff;
+    background: radial-gradient(700px 300px at 20% 0%, #3B82F6, transparent 60%), linear-gradient(135deg, #1E3A8A, #2563EB 55%, #7C3AED); }
+  .final h2 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; letter-spacing: -0.04em; }
+  .final p { opacity: .85; margin-top: 10px; }
+  .final .btn { margin-top: 26px; background: #fff; color: var(--primary); border-color: #fff; }
+  footer.pub-foot { padding: 40px 0; border-top: 1px solid var(--line-2); color: var(--text-4); font-size: 13px; margin-top: 96px; }
+  @media (max-width: 960px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .float-card.a { left: 12px; } .float-card.b { right: 12px; }
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } .float-card { display: none; } }
+</style>
+{% endblock %}
+{% block content %}
+<nav class="pub-nav">
+  <div class="inner">
+    <a class="brand" href="/"><img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt=""><span>Brain<b>Learn</b></span></a>
+    <div class="links">
+      <a href="#features">주요 기능</a>
+      <a href="#flow">작동 원리</a>
+      <a href="{{ url_for('help_page') }}">도움말</a>
+      {% if logged_in %}
+      <a class="btn primary sm" href="{{ url_for('dashboard') }}">대시보드로 이동</a>
+      {% else %}
+      <a href="{{ url_for('login') }}">로그인</a>
+      <a class="btn primary sm" href="{{ url_for('register') }}">무료로 시작</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="pub-wrap hero-grid">
+    <div>
+      <span class="eyebrow"><i></i>MindWave2 실시간 뇌파 코칭</span>
+      <h1>공부한 시간 말고,<br><em>집중한 시간</em>을 보세요.</h1>
+      <p class="lead">헤드셋을 쓰고 공부하면 1초마다 집중 상태를 측정합니다. 문제 풀이 결과와 자가평가를 함께 기록해, 나에게 맞춰 학습되는 AI가 언제 어떻게 공부해야 하는지 알려줍니다.</p>
+      <div class="cta">
+        {% if logged_in %}
+        <a class="btn primary lg" href="{{ url_for('session_page') }}">학습 시작하기 <svg class="ic"><use href="#i-arrow-r"/></svg></a>
+        {% else %}
+        <a class="btn primary lg" href="{{ url_for('register') }}">무료로 시작하기 <svg class="ic"><use href="#i-arrow-r"/></svg></a>
+        <a class="btn lg" href="{{ url_for('login') }}">로그인</a>
+        {% endif %}
+      </div>
+      <div class="proof">
+        <div><b>1초</b>단위 뇌파 측정</div>
+        <div><b>3단계</b>인지 상태 분류</div>
+        <div><b>계정별</b>개인화 ML 모델</div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="{{ url_for('static', filename='img/hero.jpg') }}" alt="뇌파 헤드셋을 쓰고 태블릿으로 공부하는 학생">
+      <span class="tag gray" style="position:absolute;left:12px;top:12px;background:rgba(255,255,255,.9)">화면 예시</span>
+      <div class="float-card b">
+        <div class="row"><span class="tag st-focus">🔥 집중</span><span class="muted" style="font-size:12px">실시간</span></div>
+        <div class="row mt-8"><b class="num" style="color:var(--focus)">78</b><span class="muted">집중지수</span></div>
+      </div>
+      <div class="float-card a">
+        <div class="row between"><span style="font-weight:700">오늘 세션</span><span class="tag red">오답률 15%</span></div>
+        <div class="meter thin mt-12"><i style="width:62%;background:var(--focus)"></i></div>
+        <div class="row between mt-8 muted" style="font-size:12px"><span>집중 비율</span><span class="num">62%</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="block" id="features">
+  <div class="pub-wrap">
+    <div class="sec-head">
+      <div class="kicker">FEATURES</div>
+      <h2>감이 아닌 데이터로<br>공부 방식을 바꿉니다</h2>
+      <p>뇌파 · 문제 풀이 결과 · 나의 체감을 하나로 묶어 분석합니다.</p>
+    </div>
+    <div class="grid g-3">
+      <div class="feat"><div class="fi tint-blue"><svg class="ic lg"><use href="#i-activity"/></svg></div><h3>실시간 집중 측정</h3><p>집중지수 · 안정지수 · 8개 뇌파 대역을 1Hz로 수집하고, 집중 · 이완 · 졸음 상태를 실시간으로 보여줍니다.</p></div>
+      <div class="feat"><div class="fi tint-red"><svg class="ic lg"><use href="#i-target"/></svg></div><h3>오답률 자동 분석</h3><p>세션이 끝나면 맞은 개수만 입력하세요. 오답률이 자동 계산되고, 그때의 뇌파 상태와 연결해 원인을 분석합니다.</p></div>
+      <div class="feat"><div class="fi tint-violet"><svg class="ic lg"><use href="#i-cpu"/></svg></div><h3>나만의 AI 모델</h3><p>세션마다 남기는 자가평가로 계정별 머신러닝 모델이 학습됩니다. 같은 뇌파라도 나에게 맞는 기준으로 판단합니다.</p></div>
+      <div class="feat"><div class="fi tint-green"><svg class="ic lg"><use href="#i-book"/></svg></div><h3>상태 맞춤 자료 추천</h3><p>집중이 높을 땐 고난도, 졸릴 땐 기초 자료를. 오답노트에 남은 문제도 우선 추천합니다.</p></div>
+      <div class="feat"><div class="fi tint-amber"><svg class="ic lg"><use href="#i-clock"/></svg></div><h3>골든타임 발견</h3><p>시간대별 집중 패턴과 세션 내 집중 지속 구간을 찾아, 언제 무엇을 공부할지 알려줍니다.</p></div>
+      <div class="feat"><div class="fi tint-sky"><svg class="ic lg"><use href="#i-report"/></svg></div><h3>세션 리포트</h3><p>매 세션마다 집중 타임라인 · 상태 분포 · 성적을 한 장에 정리하고 다음 세션 전략을 제안합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block flow" id="flow">
+  <div class="pub-wrap">
+    <div class="sec-head">
+      <div class="kicker" style="color:#93C5FD">HOW IT WORKS</div>
+      <h2>헤드셋을 쓰는 순간<br>데이터 코칭이 시작됩니다</h2>
+      <p>한 번의 학습 세션은 이렇게 흘러갑니다.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h4>헤드셋 착용 · 자료 선택</h4><p>MindWave2를 연결하고 오늘 공부할 자료를 고릅니다. 상태에 맞는 자료가 추천됩니다.</p></div>
+      <div class="step"><h4>실시간 측정 · 코칭</h4><p>공부하는 동안 1초마다 상태를 분석하고, 졸음이 감지되면 휴식을 권합니다.</p></div>
+      <div class="step"><h4>자가평가 · 성적 입력</h4><p>끝나면 체감 집중도 3단계를 고르고 맞은 개수를 입력합니다. 오답률은 자동 계산됩니다.</p></div>
+      <div class="step"><h4>모델 학습 · 리포트</h4><p>내 데이터로 개인화 모델이 다시 학습되고, 세션 리포트로 다음 전략을 확인합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block usage">
+  <div class="pub-wrap grid g-2" style="align-items:center;gap:56px">
+    <img src="{{ url_for('static', filename='img/usage.jpg') }}" alt="BrainLearn을 사용하는 학생들">
+    <div>
+      <div class="sec-head" style="text-align:left;margin:0">
+        <div class="kicker">FOR STUDENTS</div>
+        <h2>내 학교, 내 교과서 자료로<br>바로 공부하세요</h2>
+        <p>학교 · 학년 · 단원별 자료가 카테고리(본문학습 · 최다빈출 · 최다오답 · 최상위 · 예상문제)로 정리되어 있어요. 자료를 열면 세션이 시작되고, 끝나면 성적이 자동으로 쌓입니다.</p>
+      </div>
+      <div class="row wrap mt-24" style="gap:8px">
+        <span class="tag lv-1">본문학습 · 기초</span><span class="tag lv-2">최다빈출 · 중급</span><span class="tag lv-3">최다오답 · 심화</span><span class="tag lv-3">예상문제 · 심화</span><span class="tag lv-4">최상위 · 고난도</span>
+      </div>
+      <a class="btn mt-24" href="{{ url_for('materials') if logged_in else url_for('register') }}">{{ '학습 자료 보러가기' if logged_in else '가입하고 자료 보기' }} <svg class="ic sm"><use href="#i-arrow-r"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="pub-wrap">
+  <div class="final">
+    <h2>오늘 공부, 얼마나 집중했나요?</h2>
+    <p>지금 가입하고 첫 세션을 시작해보세요.</p>
+    {% if logged_in %}
+    <a class="btn lg" href="{{ url_for('session_page') }}">학습 시작하기 <svg class="ic"><use href="#i-arrow-r"/></svg></a>
+    {% else %}
+    <a class="btn lg" href="{{ url_for('register') }}">무료로 시작하기 <svg class="ic"><use href="#i-arrow-r"/></svg></a>
+    {% endif %}
+  </div>
+</section>
+
+<footer class="pub-foot">
+  <div class="pub-wrap row between wrap">
+    <a class="brand" href="/" style="padding:0;height:auto"><img src="{{ url_for('static', filename='img/logo-mark.png') }}" alt=""><span>Brain<b>Learn</b></span></a>
+    <div class="row wrap" style="gap:18px">
+      <a href="{{ url_for('help_page') }}" style="color:var(--text-3)">도움말</a>
+      <a href="{{ url_for('help_page') }}#data" style="color:var(--text-3)">데이터 · 개인정보</a>
+      {% if logged_in %}<a href="{{ url_for('dashboard') }}" style="color:var(--text-3)">대시보드</a>{% else %}<a href="{{ url_for('login') }}" style="color:var(--text-3)">로그인</a>{% endif %}
+    </div>
+    <span>EEG 기반 학습자 학습코칭 플랫폼 · 충북대학교 정보통신공학부 졸업작품 · © 2026</span>
+  </div>
+</footer>
+{% endblock %}
+{% block scripts %}
+<script>
+  if (BL.qs('bye')) { BL.toast('탈퇴가 완료됐어요. 그동안 이용해주셔서 감사합니다.', 'info', 5000); history.replaceState(null, '', '/'); }
+</script>
+{% endblock %}

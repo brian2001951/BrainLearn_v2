@@ -1,0 +1,6 @@
+# 검사·개발용 (계약 테스트, 단위 테스트, EEG 브리지 클라이언트)
+-r requirements-backend.txt
+requests>=2.31
+python-socketio[client]>=5.11
+websocket-client>=1.7
+pytest>=8.0

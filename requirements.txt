@@ -1,0 +1,15 @@
+# 서버 (app.py) — 목 서버(mock_server.py)는 위 두 줄만 있으면 된다
+flask>=3.0
+flask-socketio>=5.3
+SQLAlchemy>=2.0
+PyMySQL>=1.1
+cryptography>=41          # MySQL 8 기본 인증(caching_sha2_password)에 필요
+bcrypt>=4.0               # 예전(v1) 계정 비밀번호 확인용
+numpy>=1.26
+scikit-learn>=1.4
+lightgbm>=4.0
+
+# 계약 테스트 (backend_handoff/contract_test.py)
+requests>=2.31
+python-socketio[client]>=5.10
+websocket-client>=1.7

@@ -1,0 +1,111 @@
+{% extends "base_public.html" %}
+{% block title %}회원가입 — BrainLearn{% endblock %}
+{% block content %}
+<div class="auth-page">
+  {% with headline = "내 뇌파로 학습되는<br>나만의 학습 코치" %}{% include "_auth_visual.html" %}{% endwith %}
+  <main class="auth-form">
+    <form class="auth-box" id="reg-form" novalidate>
+      <h1>계정 만들기</h1>
+      <p class="lead">가입하면 바로 시작 가이드로 이어져요. 학습 기록과 AI 모델은 계정마다 따로 쌓여요.</p>
+      <div class="alert" id="alert" role="alert"></div>
+      <div class="field">
+        <label class="label" for="username">아이디</label>
+        <input class="input" id="username" autocomplete="username" placeholder="영문 · 숫자 · _ 4~20자" maxlength="20" autofocus>
+        <div class="hint" id="h-username">영문, 숫자, 밑줄(_) 4~20자</div>
+      </div>
+      <div class="field">
+        <label class="label" for="password">비밀번호</label>
+        <div class="input-group">
+          <input class="input" id="password" type="password" autocomplete="new-password" placeholder="8자 이상">
+          <button type="button" class="btn ghost icon sm addon" id="pw-toggle" aria-label="비밀번호 보기"><svg class="ic sm"><use href="#i-eye"/></svg></button>
+        </div>
+        <div class="pw-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="hint" id="h-password">8자 이상 · 숫자/대문자/특수문자를 섞으면 더 안전해요</div>
+      </div>
+      <div class="field">
+        <label class="label" for="password2">비밀번호 확인</label>
+        <input class="input" id="password2" type="password" autocomplete="new-password" placeholder="비밀번호 다시 입력">
+        <div class="hint" id="h-password2"></div>
+      </div>
+      <p class="card-sub" style="margin:-4px 0 14px">가입하면 뇌파 데이터 처리 방식(<a href="{{ url_for('help_page') }}#data" target="_blank">데이터 · 개인정보</a>)에 동의하는 것으로 봐요.</p>
+      <button class="btn primary lg block" id="submit" type="submit">가입하고 시작하기</button>
+      <p class="auth-alt">이미 계정이 있으신가요? <a href="{{ url_for('login') }}"><b>로그인</b></a></p>
+    </form>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const $ = BL.$, alertBox = $('#alert'), btn = $('#submit');
+  const u = $('#username'), p = $('#password'), p2 = $('#password2');
+  const state = { username: false, available: null, password: false, password2: false };
+
+  const setField = (input, hintEl, ok, msg) => {
+    input.classList.toggle('ok', ok === true);
+    input.classList.toggle('err', ok === false);
+    hintEl.className = 'hint' + (ok === true ? ' ok' : ok === false ? ' err' : '');
+    if (msg != null) hintEl.textContent = msg;
+  };
+
+  const checkAvailable = BL.debounce(async (name) => {
+    try {
+      const d = await BL.api('/api/auth/check', { query: { username: name }, silent401: true });
+      if (u.value.trim() !== name) return;
+      state.available = d.available;
+      setField(u, $('#h-username'), d.available, d.available ? '사용할 수 있는 아이디예요' : '이미 사용 중인 아이디예요');
+    } catch (e) { state.available = null; }
+  }, 350);
+
+  u.addEventListener('input', () => {
+    const v = u.value.trim();
+    state.username = /^[A-Za-z0-9_]{4,20}$/.test(v);
+    state.available = null;
+    if (!v) return setField(u, $('#h-username'), null, '영문, 숫자, 밑줄(_) 4~20자');
+    if (!state.username) return setField(u, $('#h-username'), false, '영문, 숫자, 밑줄(_)만 4~20자로 입력하세요');
+    setField(u, $('#h-username'), null, '확인 중…');
+    checkAvailable(v);
+  });
+
+  const strength = (v) => (v.length >= 8) + /[A-Z]/.test(v) + /\d/.test(v) + /[^A-Za-z0-9]/.test(v) + (v.length >= 12);
+  p.addEventListener('input', () => {
+    const v = p.value, s = Math.min(4, strength(v));
+    state.password = v.length >= 8;
+    const colors = ['#E5E9F0', '#DC2626', '#D97706', '#2563EB', '#16A34A'];
+    BL.$$('.pw-bar i').forEach((el, i) => (el.style.background = i < s ? colors[s] : '#E5E9F0'));
+    if (!v) setField(p, $('#h-password'), null, '8자 이상 · 숫자/대문자/특수문자를 섞으면 더 안전해요');
+    else if (!state.password) setField(p, $('#h-password'), false, `${8 - v.length}자 더 입력하세요`);
+    else setField(p, $('#h-password'), true, ['', '약함', '보통', '강함', '매우 강함'][s] + ' 비밀번호');
+    if (p2.value) p2.dispatchEvent(new Event('input'));
+  });
+  p2.addEventListener('input', () => {
+    state.password2 = !!p2.value && p2.value === p.value;
+    if (!p2.value) return setField(p2, $('#h-password2'), null, '');
+    setField(p2, $('#h-password2'), state.password2, state.password2 ? '비밀번호가 일치해요' : '비밀번호가 일치하지 않아요');
+  });
+
+  $('#pw-toggle').addEventListener('click', (e) => {
+    const on = p.type === 'password';
+    p.type = p2.type = on ? 'text' : 'password';
+    e.currentTarget.innerHTML = BL.icon(on ? 'eye-off' : 'eye', 'sm');
+  });
+
+  $('#reg-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fail = (msg, el) => { alertBox.className = 'alert show err'; alertBox.textContent = msg; if (el) el.focus(); };
+    if (!state.username) return fail('아이디 형식을 확인하세요.', u);
+    if (state.available === false) return fail('이미 사용 중인 아이디입니다.', u);
+    if (!state.password) return fail('비밀번호는 8자 이상이어야 합니다.', p);
+    if (!state.password2) return fail('비밀번호 확인이 일치하지 않습니다.', p2);
+    BL.busy(btn, true, '가입 중');
+    try {
+      const r = await BL.api('/register', { method: 'POST', body: { username: u.value.trim(), password: p.value }, silent401: true });
+      location.href = r.redirect || '/welcome';
+    } catch (err) {
+      BL.busy(btn, false);
+      fail(err.message);
+    }
+  });
+})();
+</script>
+{% endblock %}
