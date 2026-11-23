@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% set active = 'welcome' %}
+{% set hide_sidebar = True %}
+{% block title %}시작 가이드{% endblock %}
+{% block head %}
+<style>
+  .wl-main { margin-left: 0; }
+  .wl-wrap { max-width: 720px; margin: 0 auto; }
+  .wl-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 22px; }
+  .wl-step { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-4); }
+  .wl-step i { height: 4px; border-radius: 99px; background: var(--line); transition: background .25s; }
+  .wl-step.on { color: var(--primary); }
+  .wl-step.on i, .wl-step.done i { background: var(--primary); }
+  .wl-step.done { color: var(--text-3); }
+  .wl-card { padding: 32px; }
+  .wl-card h2 { font-size: 24px; font-weight: 800; letter-spacing: -.04em; }
+  .wl-card .lead { color: var(--text-3); margin: 6px 0 24px; }
+  .pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pick button { height: 54px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: 15px; cursor: pointer; transition: all .12s; }
+  .pick button small { display: block; font-size: 11px; font-weight: 500; color: var(--text-4); }
+  .pick button:hover { border-color: var(--primary-200); }
+  .pick button.on { border-color: var(--primary); background: var(--primary-50); color: var(--primary); }
+  .grade-pick { grid-template-columns: repeat(3, 1fr); }
+  .dev-box { display: flex; gap: 16px; align-items: center; padding: 18px; border-radius: 14px; border: 1.5px solid var(--line); transition: all .3s; }
+  .dev-box.ok { border-color: var(--focus-line); background: var(--focus-bg); }
+  .dev-box .big { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--surface-2); flex-shrink: 0; }
+  .dev-box.ok .big { background: #fff; color: var(--focus); }
+  .wl-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 8px; }
+  .done-hero { text-align: center; }
+  .done-hero img { width: 120px; margin: 0 auto 12px; }
+  .next-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 24px; text-align: left; }
+  .next-grid a { padding: 16px; border-radius: 14px; border: 1px solid var(--line); color: var(--text); transition: all .15s; }
+  .next-grid a:hover { border-color: var(--primary-200); box-shadow: var(--shadow-md); text-decoration: none; }
+  .next-grid b { display: block; margin-top: 10px; font-size: 14px; }
+  .next-grid span { font-size: 12px; color: var(--text-3); }
+  @media (max-width: 640px) { .wl-card { padding: 22px; } .pick { grid-template-columns: repeat(2, 1fr); } .next-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block topnav_actions %}
+<a class="btn sm ghost" href="{{ url_for('dashboard') }}" id="skip">건너뛰기</a>
+{% endblock %}
+{% block layout %}
+<main class="main wl-main">
+  <div class="wl-wrap">
+    <div class="wl-steps" id="steps">
+      <div class="wl-step"><i></i>1. 프로필</div>
+      <div class="wl-step"><i></i>2. 학습 목표</div>
+      <div class="wl-step"><i></i>3. 장비 연결</div>
+      <div class="wl-step"><i></i>4. 시작</div>
+    </div>
+
+    <!-- 1. 프로필 -->
+    <section class="card wl-card" data-step="1">
+      <h2>반가워요! 👋 어떻게 불러드릴까요?</h2>
+      <p class="lead">학교와 학년을 알려주면 맞는 학습 자료를 먼저 보여드려요.</p>
+      <div class="field"><label class="label" for="w-name">이름 (닉네임)</label><input class="input" id="w-name" maxlength="20" placeholder="예) 민석" autocomplete="nickname"></div>
+      <div class="field"><label class="label" for="w-school">학교 <span class="subtle">(선택)</span></label><input class="input" id="w-school" maxlength="40" placeholder="예) 서원고"></div>
+      <div class="field" style="margin:0"><span class="label">학년 <span class="subtle">(선택)</span></span>
+        <div class="pick grade-pick" id="w-grade"><button type="button" data-v="1">1학년</button><button type="button" data-v="2">2학년</button><button type="button" data-v="3">3학년</button></div>
+      </div>
+      <div class="wl-foot"><span></span><button class="btn primary lg" data-next>다음 <svg class="ic"><use href="#i-arrow-r"/></svg></button></div>
+    </section>
+
+    <!-- 2. 목표 -->
+    <section class="card wl-card hidden" data-step="2">
+      <h2>하루에 얼마나 공부할 계획인가요?</h2>
+      <p class="lead">대시보드에서 오늘 목표 달성률로 보여드려요. 언제든 설정에서 바꿀 수 있어요.</p>
+      <div class="field"><span class="label">하루 목표 학습 시간</span>
+        <div class="pick" id="w-goal"><button type="button" data-v="30">30분</button><button type="button" data-v="60">1시간</button><button type="button" data-v="90">1시간 30분</button><button type="button" data-v="120">2시간</button></div>
+      </div>
+      <div class="field" style="margin:0"><span class="label">한 세션 길이 <span class="subtle">· 데이터가 쌓이기 전까지 권장 길이로 쓰여요</span></span>
+        <div class="pick" id="w-sess"><button type="button" data-v="20">20분<small>짧게 자주</small></button><button type="button" data-v="30">30분<small>추천</small></button><button type="button" data-v="45">45분</button><button type="button" data-v="60">60분<small>길게 몰입</small></button></div>
+      </div>
+      <div class="wl-foot"><button class="btn ghost" data-prev><svg class="ic sm"><use href="#i-chev-l"/></svg>이전</button><button class="btn primary lg" data-next>다음 <svg class="ic"><use href="#i-arrow-r"/></svg></button></div>
+    </section>
+
+    <!-- 3. 장비 -->
+    <section class="card wl-card hidden" data-step="3">
+      <h2>헤드셋을 연결해볼까요?</h2>
+      <p class="lead">MindWave2를 연결하면 공부하는 동안 집중 상태가 자동으로 기록돼요.</p>
+      <div class="dev-box" id="dev-box">
+        <div class="big"><svg class="ic lg"><use href="#i-headset"/></svg></div>
+        <div style="flex:1"><b id="dev-title" style="font-size:16px">신호를 기다리는 중…</b><div class="muted" id="dev-desc" style="font-size:13px">아래 순서대로 연결해주세요.</div></div>
+        <span id="dev-sig"></span>
+      </div>
+      <ol class="mt-16" style="padding-left:20px;color:var(--text-2);font-size:14px;line-height:1.9">
+        <li>헤드셋 전원을 켜고 PC와 블루투스로 페어링해요.</li>
+        <li><b>ThinkGear Connector</b>를 실행해요.</li>
+        <li>센서가 이마 왼쪽 피부에, 귀 클립이 귓불에 닿도록 써요.</li>
+      </ol>
+      <div class="callout info mt-16" style="padding:11px 13px"><svg class="ic sm"><use href="#i-info"/></svg><span>지금 헤드셋이 없어도 괜찮아요. 연결 없이도 학습 시간과 성적은 기록돼요.</span></div>
+      <div class="wl-foot"><button class="btn ghost" data-prev><svg class="ic sm"><use href="#i-chev-l"/></svg>이전</button><button class="btn primary lg" data-next id="dev-next">나중에 연결할게요 <svg class="ic"><use href="#i-arrow-r"/></svg></button></div>
+    </section>
+
+    <!-- 4. 완료 -->
+    <section class="card wl-card hidden done-hero" data-step="4">
+      <img src="{{ url_for('static', filename='img/wooang.png') }}" alt="코치 우왕">
+      <h2 id="done-title">준비 완료!</h2>
+      <p class="lead" style="margin-bottom:0">한 번의 학습은 이렇게 흘러가요: <b>자료 고르기 → 세션 시작 → 공부 → 세션 종료 · 맞은 개수 입력 → 리포트</b></p>
+      <div class="next-grid">
+        <a href="{{ url_for('session_page') }}" id="go-session"><span class="kpi-icon tint-blue"><svg class="ic sm"><use href="#i-play"/></svg></span><b>첫 학습 시작하기</b><span>추천 자료로 바로 세션을 시작해요</span></a>
+        <a href="{{ url_for('materials') }}"><span class="kpi-icon tint-green"><svg class="ic sm"><use href="#i-book"/></svg></span><b>학습 자료 둘러보기</b><span>단원·유형별 자료를 먼저 살펴봐요</span></a>
+        <a href="{{ url_for('dashboard') }}"><span class="kpi-icon tint-violet"><svg class="ic sm"><use href="#i-grid"/></svg></span><b>대시보드로 가기</b><span>시작 체크리스트를 확인해요</span></a>
+      </div>
+      <p class="card-sub mt-24">사용법이 궁금하면 언제든 <a href="{{ url_for('help_page') }}">도움말</a>을 보세요.</p>
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/welcome.js') }}"></script>
+{% endblock %}

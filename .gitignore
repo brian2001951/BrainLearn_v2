@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+mock_data.pkl
+mock_data.pkl.tmp
+
+# 로컬 DB 백업·덤프 (계정 비밀번호 해시 포함 — 절대 올리지 않음)
+db_backup_*.sql
+*_dump.sql
+.env
+
+# 임시 작업 파일
+apply_fix.*
+*.patch
+
+# 학습된 개인화 모델 파일
+models/
+
+# 테스트 캐시
+.pytest_cache/
+
+# 뇌파 블록 측정 원자료·결과 (개인 뇌파 데이터 — 저장소에 올리지 않음)
+calibration_data/
+calibration_results/

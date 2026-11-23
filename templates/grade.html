@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set active = 'grade' %}
+{% block title %}성적 분석{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>성적 분석</h1>
+    <p>세션마다 입력한 맞은 개수로 오답률을 추적하고, 집중 상태와의 관계를 분석합니다.</p>
+  </div>
+  <div class="actions">
+    <div class="seg" id="period" role="tablist" aria-label="기간">
+      <button data-d="0" class="on">전체</button><button data-d="30">30일</button><button data-d="90">90일</button>
+    </div>
+  </div>
+</div>
+
+<div id="grade-root">
+  <div class="grid g-4 mb-18">{% for i in range(4) %}<div class="skeleton" style="height:118px"></div>{% endfor %}</div>
+  <div class="skeleton" style="height:320px"></div>
+</div>
+{% endblock %}
+{% block modals %}{% include "_score_modal.html" %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/grade.js') }}"></script>
+{% endblock %}

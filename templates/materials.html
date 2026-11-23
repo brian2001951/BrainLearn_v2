@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% set active = 'materials' %}
+{% block title %}학습 자료{% endblock %}
+{% block head %}
+<style>
+  .mt-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .mt-bar .search { width: 240px; }
+  .mt-bar .select { height: 36px; width: auto; font-size: 13px; }
+  .mt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .mt-card { display: flex; flex-direction: column; padding: 18px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); transition: box-shadow .15s, border-color .15s; }
+  .mt-card:hover { box-shadow: var(--shadow-md); border-color: var(--primary-200); }
+  .mt-head { display: flex; gap: 12px; align-items: flex-start; }
+  .mt-head .mi-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mt-title { font-weight: 700; font-size: 15px; line-height: 1.4; letter-spacing: -.02em; }
+  .mt-meta { font-size: 12px; color: var(--text-4); margin-top: 3px; }
+  .mt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+  .mt-stats div { background: var(--surface-2); border-radius: 10px; padding: 8px; text-align: center; }
+  .mt-stats b { display: block; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .mt-stats span { font-size: 11px; color: var(--text-4); }
+  .mt-new { margin-top: 12px; font-size: 12px; color: var(--text-4); display: flex; align-items: center; gap: 6px; }
+  .mt-foot { display: flex; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-2); align-items: center; }
+  .group-h { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 12px; }
+  .group-h:first-child { margin-top: 0; }
+  .group-h h3 { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+  @media (max-width: 760px) { .mt-bar .search { width: 100%; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>학습 자료</h1>
+    <p id="mt-sub">단원·유형별 자료와 내 학습 현황을 한눈에 봐요.</p>
+  </div>
+  <div class="actions"><a class="btn primary" href="{{ url_for('session_page') }}"><svg class="ic sm"><use href="#i-play"/></svg>학습 세션 열기</a></div>
+</div>
+
+<div class="grid g-4 mb-18" id="mt-kpi">{% for i in range(4) %}<div class="skeleton" style="height:104px"></div>{% endfor %}</div>
+
+<div class="mt-bar">
+  <div class="chips" id="mt-cats"></div>
+  <span style="flex:1"></span>
+  <select class="select" id="mt-filter" aria-label="상태 필터">
+    <option value="">모든 자료</option>
+    <option value="new">아직 안 푼 자료</option>
+    <option value="studied">학습한 자료</option>
+    <option value="wrong">남은 오답 있는 자료</option>
+  </select>
+  <select class="select" id="mt-sort" aria-label="정렬">
+    <option value="default">기본 순서</option>
+    <option value="recent">최근 학습순</option>
+    <option value="wrong">오답률 높은 순</option>
+    <option value="count">많이 공부한 순</option>
+  </select>
+  <div class="search"><svg class="ic sm"><use href="#i-search"/></svg><input class="input" id="mt-q" placeholder="자료 검색" autocomplete="off"></div>
+</div>
+
+<div id="mt-list"><div class="mt-grid">{% for i in range(6) %}<div class="skeleton" style="height:210px"></div>{% endfor %}</div></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/materials.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% set active = 'coaching' %}
+{% block title %}AI 코칭{% endblock %}
+{% block head %}
+<style>
+  .c-hero { position: relative; overflow: hidden; border-radius: var(--r-xl); padding: 28px 28px 24px 200px; color: #fff; min-height: 196px;
+    background: radial-gradient(600px 260px at 10% 0%, rgba(96,165,250,.6), transparent 60%), linear-gradient(135deg, #1E3A8A, #2563EB 55%, #7C3AED); }
+  .c-hero.caution { background: radial-gradient(600px 260px at 10% 0%, rgba(251,191,36,.45), transparent 60%), linear-gradient(135deg, #78350F, #B45309 50%, #7C3AED); }
+  .c-hero.positive { background: radial-gradient(600px 260px at 10% 0%, rgba(74,222,128,.45), transparent 60%), linear-gradient(135deg, #14532D, #16A34A 50%, #2563EB); }
+  .c-hero img { position: absolute; left: 30px; bottom: -6px; width: 150px; filter: drop-shadow(0 10px 18px rgba(0,0,0,.25)); animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-6px) rotate(1.5deg); } }
+  .c-hero .kicker { font-size: 12px; font-weight: 700; opacity: .8; letter-spacing: .04em; }
+  .c-hero h2 { font-size: 26px; font-weight: 800; letter-spacing: -.04em; margin-top: 6px; line-height: 1.3; }
+  .c-hero p { margin-top: 8px; opacity: .9; line-height: 1.7; max-width: 720px; }
+  .c-hero .stats { display: flex; gap: 28px; margin-top: 18px; flex-wrap: wrap; }
+  .c-hero .stats b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .c-hero .stats span { font-size: 12px; opacity: .75; }
+  .plan-step { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-2); }
+  .plan-step:last-child { border-bottom: 0; padding-bottom: 0; }
+  .plan-num { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: var(--primary-50); color: var(--primary); }
+  .plan-step.done .plan-num { background: var(--success); color: #fff; }
+  .plan-step.done .pt { color: var(--text-4); text-decoration: line-through; }
+  .pt { font-weight: 700; font-size: 14px; }
+  .pd { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+  .tip { padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+  .tip .ic-box { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .tip b { display: block; font-size: 15px; letter-spacing: -.02em; }
+  .tip p { font-size: 13px; color: var(--text-3); margin-top: 4px; line-height: 1.6; }
+  .live-coach { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 14px; border: 1px solid; transition: all .3s; }
+  .live-coach .e { font-size: 34px; }
+  @media (max-width: 760px) { .c-hero { padding: 24px; } .c-hero img { display: none; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>AI 코칭</h1><p>내 뇌파 · 성적 기록을 바탕으로 오늘 어떻게 공부하면 좋을지 알려드려요.</p></div>
+</div>
+
+<section class="c-hero mb-18" id="hero">
+  <img src="{{ url_for('static', filename='img/wooang.png') }}" alt="코치 우왕">
+  <div class="kicker">우왕 코치의 오늘 한마디</div>
+  <h2 id="headline">기록을 분석하는 중…</h2>
+  <p id="message">&nbsp;</p>
+  <div class="stats" id="hero-stats"></div>
+</section>
+
+<div class="grid g-2 mb-18">
+  <div class="card">
+    <div class="card-head"><div><div class="card-title"><svg class="ic"><use href="#i-list"/></svg>오늘의 학습 플랜</div><div class="card-sub">순서대로 하면 효과가 좋아요</div></div></div>
+    <div id="plan"><div class="skeleton" style="height:180px"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-activity"/></svg>실시간 코칭</div><span id="live-sig"></span></div>
+    <div class="live-coach state-unknown" id="live-box">
+      <span class="e" id="live-e">😶</span>
+      <div><b id="live-name" style="font-size:17px">측정 대기</b><div id="live-msg" style="font-size:13px;margin-top:2px">헤드셋을 연결하면 지금 상태에 맞는 코칭을 해드려요.</div></div>
+    </div>
+    <div class="grid g-3 mt-16" style="gap:8px">
+      <div style="text-align:center;padding:12px;border-radius:12px;background:var(--surface-2)"><div class="card-sub">집중지수</div><b class="num" style="font-size:22px" id="live-att">—</b></div>
+      <div style="text-align:center;padding:12px;border-radius:12px;background:var(--surface-2)"><div class="card-sub">추천 난이도</div><b style="font-size:16px" id="live-level">—</b></div>
+      <div style="text-align:center;padding:12px;border-radius:12px;background:var(--surface-2)"><div class="card-sub">권장 세션</div><b class="num" style="font-size:22px" id="rec-min">—</b></div>
+    </div>
+    <a class="btn primary block mt-16" href="{{ url_for('session_page') }}"><svg class="ic sm"><use href="#i-play"/></svg>지금 상태로 학습 시작</a>
+  </div>
+</div>
+
+<div class="card mb-18">
+  <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-spark"/></svg>맞춤 학습 팁</div></div>
+  <div class="grid g-4" id="tips" style="gap:14px"></div>
+</div>
+
+<div class="grid g-main-side">
+  <div class="card">
+    <div class="card-head"><div><div class="card-title"><svg class="ic"><use href="#i-book"/></svg>추천 학습 자료</div><div class="card-sub" id="rec-reason"></div></div><a class="card-link" href="{{ url_for('session_page') }}">전체 자료 <svg class="ic sm"><use href="#i-chev-r"/></svg></a></div>
+    <div id="rec" class="grid g-2" style="gap:0 14px"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-cpu"/></svg>개인화 모델</div></div>
+    <div id="model"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/coaching.js') }}"></script>
+{% endblock %}

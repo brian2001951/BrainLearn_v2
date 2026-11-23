@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BrainLearn{% endblock %}</title>
+  <meta name="description" content="MindWave2 뇌파 측정과 개인화 머신러닝으로 학습 상태를 분석하는 EEG 학습 코칭 플랫폼">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/pretendard/pretendardvariable-dynamic-subset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body data-shell="public" class="public {% block body_class %}{% endblock %}">
+{% include '_icons.html' %}
+{% block content %}{% endblock %}
+<script src="{{ url_for('static', filename='js/core.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

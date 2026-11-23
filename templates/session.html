@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% set active = 'session' %}
+{% set hide_sidebar = True %}
+{% block title %}학습 세션{% endblock %}
+{% block body_class %}session-page{% endblock %}
+{% block head %}
+<style>
+  html, body.session-page { height: 100%; overflow: hidden; }
+  .session-page .topnav { padding-left: 0; }
+  .sess-status { display: flex; align-items: center; gap: 10px; min-width: 0; padding-left: 4px; }
+  .sess-timer { display: none; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 99px; background: var(--danger-bg); color: var(--danger); font-weight: 800; font-size: 15px; border: 1px solid var(--danger-line); }
+  .sess-timer.on { display: inline-flex; }
+  .sess-timer i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1s infinite; }
+  .sess-title { font-weight: 700; font-size: 14px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
+
+  .s-layout { position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr) 330px; }
+  .s-left, .s-right { background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+  .s-left { border-right: 1px solid var(--line); }
+  .s-right { border-left: 1px solid var(--line); overflow-y: auto; }
+  .s-left-head { padding: 16px; border-bottom: 1px solid var(--line-2); display: grid; gap: 10px; }
+  .s-left-head .chips .chip { height: 28px; padding: 0 10px; font-size: 12px; }
+  .s-list { flex: 1; overflow-y: auto; padding: 12px; }
+  .s-group { font-size: 11px; font-weight: 700; color: var(--text-4); letter-spacing: .04em; margin: 12px 4px 8px; display: flex; justify-content: space-between; }
+  .s-group:first-child { margin-top: 0; }
+  .s-list .material-item { padding: 10px; }
+  .s-list .material-item.on { border-color: var(--primary); background: var(--primary-50); box-shadow: 0 0 0 3px var(--primary-100); }
+  .s-list .material-item.locked { opacity: .45; }
+
+  .s-center { display: flex; flex-direction: column; min-height: 0; background: #3F4349; }
+  .viewer-bar { height: 46px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #2B2F35; color: #E5E7EB; font-size: 13px; }
+  .viewer-bar .t { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vbtn { height: 30px; min-width: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; }
+  .vbtn:hover { background: rgba(255,255,255,.2); }
+  .vbtn:disabled { opacity: .35; cursor: default; }
+  .viewer { flex: 1; position: relative; min-height: 0; }
+  .viewer iframe, .viewer img.doc { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+  .viewer img.doc { object-fit: contain; background: #3F4349; }
+  .placeholder { position: absolute; inset: 0; overflow-y: auto; display: flex; align-items: flex-start; justify-content: center; padding: 48px 24px; background: var(--bg); }
+  .placeholder .inner { width: 100%; max-width: 720px; }
+  .ph-hero { text-align: center; margin-bottom: 28px; }
+  .ph-hero .big { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; background: var(--primary-50); color: var(--primary); }
+  .ph-hero h2 { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+  .ph-hero p { color: var(--text-3); margin-top: 6px; }
+  .ready-bar { position: absolute; left: 16px; right: 16px; top: 16px; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.97); box-shadow: var(--shadow-lg); border: 1px solid var(--line); }
+  .ready-bar .grow { flex: 1; min-width: 0; font-size: 13px; }
+  .ready-bar b { display: block; font-size: 14px; }
+  .alert-bar { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 6; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--drowsy-bg); border: 1px solid var(--drowsy-line); color: #78350F; box-shadow: var(--shadow-md); animation: pop .2s ease-out; }
+  .alert-bar .grow { flex: 1; font-size: 13px; }
+  .alert-bar b { display: block; font-size: 14px; }
+
+  .p-sec { padding: 16px 18px; border-bottom: 1px solid var(--line-2); }
+  .p-title { font-size: 12px; font-weight: 700; color: var(--text-4); letter-spacing: .04em; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .coach { display: flex; gap: 10px; align-items: flex-start; }
+  .coach img { width: 64px; height: auto; flex-shrink: 0; animation: bob 2.6s ease-in-out infinite; filter: drop-shadow(0 4px 8px rgba(0,0,0,.12)); }
+  .coach img.jump { animation: jump .55s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
+  @keyframes jump { 0% { transform: none; } 35% { transform: translateY(-14px) scale(1.06); } 70% { transform: translateY(-3px); } 100% { transform: none; } }
+  .bubble { position: relative; flex: 1; background: var(--primary-50); border: 1px solid var(--primary-100); color: #1E3A8A; border-radius: 14px; padding: 11px 13px; font-size: 13px; line-height: 1.55; }
+  .bubble::before { content: ""; position: absolute; left: -7px; top: 18px; border: 7px solid transparent; border-right-color: var(--primary-100); border-left: 0; }
+  .bubble.pop { animation: pop .3s ease-out; }
+  .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mini-stats div { background: var(--surface-2); border-radius: 10px; padding: 10px 8px; text-align: center; }
+  .mini-stats b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .mini-stats span { font-size: 11px; color: var(--text-4); }
+  details.bands summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-4); letter-spacing: .04em; }
+  details.bands summary::-webkit-details-marker { display: none; }
+  details.bands[open] summary .ic { transform: rotate(180deg); }
+  details.bands .body { margin-top: 12px; }
+
+  /* end modal */
+  .end-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .end-stats div { background: var(--surface-2); border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .end-stats b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .end-stats span { font-size: 11px; color: var(--text-4); }
+  .m-sec { padding: 18px 0; border-top: 1px solid var(--line-2); }
+  .m-sec:first-child { border-top: 0; padding-top: 4px; }
+  .m-sec h4 { font-size: 15px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .m-sec .sub { font-size: 12px; color: var(--text-4); margin-bottom: 12px; }
+  .req { color: var(--danger); font-size: 12px; font-weight: 600; }
+  .score-in { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .score-in .lbl { font-size: 12px; font-weight: 600; color: var(--text-3); display: block; margin-bottom: 6px; }
+  .score-in .slash { font-size: 26px; color: var(--text-4); font-weight: 300; margin-top: 18px; }
+  .score-out { margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+  .score-out .big { font-size: 28px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .acc-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--line); margin-top: 12px; }
+  .acc-bar i { transition: flex-grow .25s ease; }
+  .end-foot { display: flex; align-items: center; gap: 8px; padding: 0 24px 22px; }
+  .end-foot .spacer { flex: 1; }
+
+  @media (max-width: 1180px) { .s-layout { grid-template-columns: 260px minmax(0, 1fr) 290px; } }
+  @media (max-width: 900px) {
+    html, body.session-page { height: auto; overflow: visible; }
+    .s-layout { position: static; display: flex; flex-direction: column; margin-top: var(--nav-h); }
+    .s-left { max-height: 46vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    .s-center { height: 70vh; }
+    .s-right { border-left: 0; overflow: visible; }
+    .sess-title { display: none; }
+    .topnav-right .btn .lbl { display: none; }
+  }
+</style>
+{% endblock %}
+
+{% block topnav_center %}
+<div class="sess-status">
+  <span class="sess-timer num" id="timer"><i></i><span id="timer-v">00:00</span></span>
+  <span class="sess-title" id="nav-title"></span>
+</div>
+{% endblock %}
+
+{% block topnav_actions %}
+<a class="btn sm ghost" href="{{ url_for('dashboard') }}" id="btn-back"><svg class="ic sm"><use href="#i-chev-l"/></svg><span class="lbl">대시보드</span></a>
+<button class="btn sm primary" id="btn-start" disabled><svg class="ic sm"><use href="#i-play"/></svg><span class="lbl">세션 시작</span></button>
+<button class="btn sm danger hidden" id="btn-end"><svg class="ic sm"><use href="#i-stop"/></svg><span class="lbl">세션 종료</span></button>
+{% endblock %}
+
+{% block layout %}
+<div class="s-layout">
+  <!-- 자료 목록 -->
+  <aside class="s-left" aria-label="학습 자료">
+    <div class="s-left-head">
+      <div class="row between"><b style="font-size:15px">학습 자료</b><span class="card-sub" id="mat-count"></span></div>
+      <div class="search"><svg class="ic sm"><use href="#i-search"/></svg><input class="input" id="mat-q" placeholder="자료 검색" autocomplete="off"></div>
+      <div class="chips" id="cat-chips"></div>
+    </div>
+    <div class="s-list" id="mat-list"><div class="skeleton" style="height:60px;margin-bottom:8px"></div><div class="skeleton" style="height:60px;margin-bottom:8px"></div><div class="skeleton" style="height:60px"></div></div>
+  </aside>
+
+  <!-- 뷰어 -->
+  <section class="s-center">
+    <div class="viewer-bar">
+      <span class="t" id="v-title">자료를 선택하세요</span>
+      <button class="vbtn" id="z-out" title="축소" disabled><svg class="ic sm"><use href="#i-zoom-out"/></svg></button>
+      <span class="num" id="z-val" style="min-width:44px;text-align:center;font-size:12px">맞춤</span>
+      <button class="vbtn" id="z-in" title="확대" disabled><svg class="ic sm"><use href="#i-zoom-in"/></svg></button>
+      <button class="vbtn" id="v-full" title="전체 화면" disabled><svg class="ic sm"><use href="#i-maximize"/></svg></button>
+      <button class="vbtn" id="v-tab" title="새 탭에서 열기" disabled><svg class="ic sm"><use href="#i-external"/></svg></button>
+    </div>
+    <div class="viewer" id="viewer">
+      <div class="placeholder" id="placeholder">
+        <div class="inner">
+          <div class="ph-hero">
+            <div class="big"><svg class="ic lg"><use href="#i-book"/></svg></div>
+            <h2>오늘 공부할 자료를 골라주세요</h2>
+            <p>자료를 열고 <b>세션 시작</b>을 누르면 뇌파 기록이 시작돼요.<br>자료 없이 <a href="#" id="free-start">자유 학습</a>으로 시작할 수도 있어요.</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-spark"/></svg>지금 상태에 맞는 추천</div></div>
+            <div class="callout info mb-12" style="padding:11px 13px"><svg class="ic sm"><use href="#i-info"/></svg><span id="rec-reason">분석 중…</span></div>
+            <div id="rec-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="ready-bar hidden" id="ready-bar">
+        <svg class="ic lg" style="color:var(--primary)"><use href="#i-headset"/></svg>
+        <div class="grow"><b>준비되면 세션을 시작하세요</b><span class="muted" id="ready-sub">시작하면 1초마다 뇌파가 기록되고, 끝나면 맞은 개수를 입력해요.</span></div>
+        <button class="btn primary" id="ready-start"><svg class="ic sm"><use href="#i-play"/></svg>세션 시작</button>
+        <button class="btn ghost icon" id="ready-close" aria-label="닫기"><svg class="ic sm"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="alert-bar hidden" id="drowsy-bar" role="alert">
+        <span style="font-size:24px">😴</span>
+        <div class="grow"><b id="drowsy-title">졸음이 계속 감지되고 있어요</b><span>잠깐 일어나서 스트레칭하거나 물을 마시고 오면 오답이 줄어요.</span></div>
+        <button class="btn sm" id="drowsy-dismiss">괜찮아요</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EEG 패널 -->
+  <aside class="s-right" aria-label="실시간 뇌파">
+    <div class="p-sec">
+      <div class="p-title">인지 상태 <span id="sig"></span></div>
+      <div class="state-card state-unknown" id="st-card">
+        <div class="emoji" id="st-emoji">😶</div>
+        <div class="name" id="st-name">측정 대기</div>
+        <div class="desc" id="st-desc">헤드셋 연결을 기다리는 중</div>
+      </div>
+      <div class="mt-16">
+        <div class="meter-row"><span class="lbl">집중지수</span><div class="meter"><i id="m-att" style="width:0;background:var(--focus)"></i></div><span class="val" id="m-att-v">0</span></div>
+        <div class="meter-row"><span class="lbl">안정지수</span><div class="meter"><i id="m-med" style="width:0;background:var(--relax)"></i></div><span class="val" id="m-med-v">0</span></div>
+      </div>
+      <div id="att-spark" style="height:48px" class="mt-8"></div>
+      <div class="row between card-sub"><span>최근 2분 집중지수</span><span id="label-src"></span></div>
+    </div>
+
+    <div class="p-sec">
+      <div class="p-title">AI 코칭</div>
+      <div class="coach">
+        <img src="{{ url_for('static', filename='img/wooang.png') }}" alt="코치 우왕" id="coach-img">
+        <div class="bubble" id="coach-msg">헤드셋을 연결하면 우왕이 실시간으로 코칭해드려요! 🐮</div>
+      </div>
+    </div>
+
+    <div class="p-sec hidden" id="live-sec">
+      <div class="p-title">이번 세션</div>
+      <div class="mini-stats">
+        <div><b id="ls-time">0분</b><span>학습 시간</span></div>
+        <div><b id="ls-att">—</b><span>평균 집중</span></div>
+        <div><b id="ls-focus">—</b><span>집중 비율</span></div>
+      </div>
+      <div id="ls-strip" class="mt-12"></div>
+      <div class="dot-legend mt-8"><span><i style="background:var(--focus)"></i>집중</span><span><i style="background:var(--relax)"></i>이완</span><span><i style="background:var(--drowsy)"></i>졸음</span></div>
+    </div>
+
+    <div class="p-sec" style="border-bottom:0">
+      <details class="bands">
+        <summary>뇌파 대역 상세 <svg class="ic sm"><use href="#i-chev-d"/></svg></summary>
+        <div class="body" id="bands"></div>
+        <p class="card-sub mt-8">로그 스케일 상대값 (0~100)</p>
+      </details>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block modals %}
+<div class="modal-bg" id="end-modal" data-static="1">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div class="modal-head">
+      <h3 id="end-title">세션을 마무리할게요 🎯</h3>
+      <p id="end-mat">자유 학습</p>
+      <div class="end-stats">
+        <div><b id="e-time">—</b><span>학습 시간</span></div>
+        <div><b id="e-att">—</b><span>평균 집중도</span></div>
+        <div><b id="e-focus">—</b><span>집중 비율</span></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="m-sec">
+        <h4>오늘 학습, 스스로 어땠나요? <span class="req" id="rating-req">필수</span></h4>
+        <div class="sub">이 평가로 나만의 AI 모델이 학습돼요. 솔직하게 골라주세요.</div>
+        <div class="rating-pick" id="rating-pick" role="radiogroup" aria-label="자가평가">
+          <button type="button" data-v="good" role="radio" aria-checked="false"><span class="e">😊</span><span class="t">집중 잘 됐어요</span></button>
+          <button type="button" data-v="soso" role="radio" aria-checked="false"><span class="e">😐</span><span class="t">보통이었어요</span></button>
+          <button type="button" data-v="bad" role="radio" aria-checked="false"><span class="e">😴</span><span class="t">집중이 안 됐어요</span></button>
+        </div>
+      </div>
+
+      <div class="m-sec">
+        <h4>문제 풀이 결과
+          <label class="switch"><input type="checkbox" id="has-score"><span class="track"></span><span style="font-size:13px" id="has-score-l">문제를 풀었어요</span></label>
+        </h4>
+        <div class="sub" id="score-sub">맞은 개수와 전체 문항 수를 입력하면 오답률이 자동으로 계산돼요.</div>
+        <div id="score-box">
+          <div class="score-in">
+            <div><span class="lbl">맞은 개수</span>
+              <div class="stepper"><button type="button" data-step="correct:-1" aria-label="맞은 개수 감소">−</button><input id="in-correct" inputmode="numeric" maxlength="3" value="" aria-label="맞은 개수"><button type="button" data-step="correct:1" aria-label="맞은 개수 증가">+</button></div>
+            </div>
+            <span class="slash">/</span>
+            <div><span class="lbl">전체 문항</span>
+              <div class="stepper"><button type="button" data-step="total:-1" aria-label="전체 문항 감소">−</button><input id="in-total" inputmode="numeric" maxlength="3" value="" aria-label="전체 문항"><button type="button" data-step="total:1" aria-label="전체 문항 증가">+</button></div>
+            </div>
+          </div>
+          <div class="hint err hidden" id="score-err"></div>
+          <div class="score-out" id="score-out">
+            <div class="row between">
+              <div><div class="card-sub">오답률</div><div class="big" id="o-wrong">—</div></div>
+              <div style="text-align:right"><div class="card-sub">정답률</div><div class="big" id="o-acc" style="color:var(--success)">—</div></div>
+            </div>
+            <div class="acc-bar"><i id="o-bar-c" style="flex-grow:0;background:var(--success)"></i><i id="o-bar-w" style="flex-grow:0;background:var(--wrong)"></i></div>
+            <div class="card-sub mt-8" id="o-text">숫자를 입력하세요</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-sec" style="padding-bottom:0">
+        <h4>메모 <span class="card-sub" style="font-weight:500">선택</span></h4>
+        <textarea class="textarea" id="in-notes" maxlength="500" placeholder="예) 빈칸추론에서 근거 문장을 못 찾음, 졸려서 후반에 집중 안 됨"></textarea>
+      </div>
+    </div>
+    <div class="end-foot">
+      <button class="btn ghost" id="btn-discard" style="color:var(--danger)"><svg class="ic sm"><use href="#i-trash"/></svg>기록하지 않고 종료</button>
+      <span class="spacer"></span>
+      <button class="btn" id="btn-continue">계속 학습</button>
+      <button class="btn primary" id="btn-save" disabled>저장하고 리포트 보기</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/session.js') }}"></script>
+{% endblock %}

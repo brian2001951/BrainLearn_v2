@@ -1,0 +1,17 @@
+<div class="modal-bg" id="score-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sm-title">
+    <div class="modal-head"><h3 id="sm-title">문제 풀이 결과</h3><p id="sm-sub">맞은 개수와 전체 문항 수를 입력하면 오답률이 다시 계산돼요.</p></div>
+    <div class="modal-body">
+      <div class="grid g-2" style="gap:12px">
+        <div class="field" style="margin:0"><label class="label" for="sm-c">맞은 개수</label><input class="input num" id="sm-c" inputmode="numeric" maxlength="3" autocomplete="off"></div>
+        <div class="field" style="margin:0"><label class="label" for="sm-t">전체 문항</label><input class="input num" id="sm-t" inputmode="numeric" maxlength="3" autocomplete="off"></div>
+      </div>
+      <div class="hint" id="sm-preview">숫자를 입력하세요</div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between">
+      <button class="btn ghost hidden" id="sm-del" style="color:var(--danger)">성적 삭제</button>
+      <span></span>
+      <div class="row"><button class="btn" data-close>취소</button><button class="btn primary" id="sm-save">저장</button></div>
+    </div>
+  </div>
+</div>
